@@ -19,7 +19,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          base64 --decode MusicLifeMac_Source.zip.b64 > source.zip
+          base64 -D -i MusicLifeMac_Source.zip.b64 -o source.zip
           unzip -t source.zip
           mkdir source
           unzip -q source.zip -d source
