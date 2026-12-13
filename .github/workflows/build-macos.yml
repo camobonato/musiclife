@@ -1,0 +1,53 @@
+name: Build MusicLife Mac
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 --decode MusicLifeMac_Source.zip.b64 > source.zip
+          unzip -t source.zip
+          mkdir source
+          unzip -q source.zip -d source
+          test -f source/MusicLifeMac.xcodeproj/project.pbxproj
+          xcodebuild -list -project source/MusicLifeMac.xcodeproj
+
+      - name: Build Intel macOS app
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project source/MusicLifeMac.xcodeproj \
+            -scheme MusicLifeMac \
+            -configuration Release \
+            -sdk macosx \
+            -derivedDataPath build \
+            ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: Package app
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            build/Build/Products/Release/MusicLifeMac.app \
+            MusicLifeMac-macOS-Intel.zip
+
+      - name: Upload app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MusicLifeMac-macOS-Intel
+          path: MusicLifeMac-macOS-Intel.zip
+          if-no-files-found: error
+          retention-days: 14
