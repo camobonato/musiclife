@@ -25,6 +25,7 @@ jobs:
           unzip -o -q source.zip -d source || echo 'ZIP metadata warning ignored after all entries passed unzip integrity checks.'
           test -f source/MusicLifeMac.xcodeproj/project.pbxproj
           xcodebuild -list -project source/MusicLifeMac.xcodeproj
+          python3 scripts/fix_network_api.py
 
       - name: Build Intel macOS app
         run: |
