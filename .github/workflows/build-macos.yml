@@ -27,6 +27,14 @@ jobs:
           xcodebuild -list -project source/MusicLifeMac.xcodeproj
           python3 scripts/fix_network_api.py
 
+      - name: Upload reconstructed source
+        uses: actions/upload-artifact@v4
+        with:
+          name: MusicLifeMac-Source
+          path: source/
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Build Intel macOS app
         run: |
           set -o pipefail
